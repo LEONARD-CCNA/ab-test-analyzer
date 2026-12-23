@@ -14,6 +14,7 @@ STYLE = """
 h1{font-size:1.4rem;margin:.2rem 0 1rem}h2{font-size:1.05rem;margin:0 0 .4rem}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:0 0 .9rem}.warn{background:var(--warn)}
 .quiet{color:var(--quiet);font-size:.9rem}p{margin:.3rem 0}.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th{font-weight:400;color:var(--quiet);text-align:right}td{text-align:right;border-top:1px solid var(--line)}th,td{padding:.4rem .5rem;white-space:nowrap}th:first-child,td:first-child{text-align:left}
 svg{display:block;width:100%;height:auto}svg text{fill:var(--quiet);font-size:13px}svg .name{fill:var(--ink)}.grid{stroke:var(--line)}.zero{stroke:var(--axis)}.once{fill:var(--two)}.always{fill:var(--one)}.bar{stroke:var(--one);stroke-width:6;stroke-linecap:round}.dot{fill:var(--card);stroke:var(--one);stroke-width:3}.path{fill:none;stroke:var(--ink);stroke-width:2}
+@media(max-width:560px){svg text{font-size:24px}}
 .key{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:.9rem;color:var(--quiet)}.key i{display:inline-block;width:1.1rem;height:.7rem;border-radius:3px;margin-right:.4rem}
 """
 
@@ -41,7 +42,7 @@ def intervals(findings: list[Finding]) -> str:
     for t in ticks(low, high):
         x = at(t)
         out.append(
-            f'<line class="{"zero" if t == 0 else "grid"}" x1="{x}" x2="{x}" y1="0" y2="{tall - 26}"/><text x="{x}" y="{tall - 8}" text-anchor="middle">{t:+g}%</text>'
+            f'<line class="{"zero" if t == 0 else "grid"}" x1="{x}" x2="{x}" y1="0" y2="{tall - 26}"/><text x="{x}" y="{tall - 8}" text-anchor="middle">{f"{t:+g}%" if t else "0"}</text>'
         )
     for i, f in enumerate(shown):
         a, b = f.result.ratio_between or (1, 1)
@@ -75,7 +76,7 @@ def running(points: list[Point], is_rate: bool) -> str:
     out = ['<svg viewBox="0 0 800 300" role="img" aria-label="The difference at the end of each day">']
     for t in ticks(-reach, reach):
         out.append(
-            f'<line class="{"zero" if t == 0 else "grid"}" x1="{left}" x2="{right}" y1="{y(t / scale)}" y2="{y(t / scale)}"/><text x="{left - 8}" y="{y(t / scale) + 4}" text-anchor="end">{t:+g}</text>'
+            f'<line class="{"zero" if t == 0 else "grid"}" x1="{left}" x2="{right}" y1="{y(t / scale)}" y2="{y(t / scale)}"/><text x="{left - 8}" y="{y(t / scale) + 4}" text-anchor="end">{f"{t:+g}" if t else "0"}</text>'
         )
     out += [
         band("always"),
@@ -118,7 +119,7 @@ def page(r: Report, title: str) -> str:
     if len(r.by_day) > 2:
         f = r.findings[0]
         out.append(
-            f'<div class="card"><h2>{escape(f.metric)}, {escape(f.group)} minus {control}, day by day</h2>{running(r.by_day, f.is_rate)}'
+            f'<div class="card"><h2>{escape(f.metric)}, {escape(f.group)} minus {control}, day by day{", in points" if f.is_rate else ""}</h2>{running(r.by_day, f.is_rate)}'
             '<div class="key"><span><i style="background:var(--two)"></i>right for one look at the end</span><span><i style="background:var(--one)"></i>right however often you look</span></div>'
             "<p class=\"quiet\">If you look every day and stop as soon as the orange band leaves 0, you'll often find a difference that isn't there. The blue one allows for that.</p></div>"
         )
